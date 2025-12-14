@@ -1,0 +1,32 @@
+import { useEffect, useState } from "react";
+import { getLocations } from "../services/rickAndMorty";
+
+function Locations() {
+  const [locations, setLocations] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getLocations().then((data) => {
+      setLocations(data.results);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) return <p className="p-6">Loading locations...</p>;
+
+  return (
+    <div className="p-6">
+      <h2 className="text-3xl font-bold mb-4">Locations</h2>
+
+      <ul className="space-y-2">
+        {locations.map((loc) => (
+          <li key={loc.id} className="border p-3 rounded">
+            <strong>{loc.name}</strong> — {loc.type}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default Locations;

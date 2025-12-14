@@ -1,0 +1,38 @@
+import { useEffect, useState } from "react";
+import { getEpisodes } from "../services/rickAndMorty";
+import { Link } from "react-router-dom";
+
+function Episodes() {
+  const [episodes, setEpisodes] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getEpisodes().then((data) => {
+      setEpisodes(data.results);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) return <p className="p-6">Loading episodes...</p>;
+
+  return (
+    <div className="p-6">
+      <h2 className="text-3xl font-bold mb-4">Episodes</h2>
+
+      <ul className="space-y-2">
+        {episodes.map((ep) => (
+          <li key={ep.id}>
+            <Link
+              to={`/episodes/${ep.id}`}
+              className="text-blue-600 hover:underline"
+            >
+              {ep.episode} — {ep.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default Episodes;

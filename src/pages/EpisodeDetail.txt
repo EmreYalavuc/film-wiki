@@ -1,0 +1,57 @@
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { getEpisode } from "../services/rickAndMorty";
+
+function EpisodeDetail() {
+  const { id } = useParams();
+  const [episode, setEpisode] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    async function fetchEpisode() {
+      try {
+        const data = await getEpisode(id);
+        setEpisode(data);
+      } catch {
+        setError("Episode not found.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchEpisode();
+  }, [id]);
+
+  if (loading) return <p className="p-6">Loading...</p>;
+  if (error) return <p className="p-6 text-red-500">{error}</p>;
+
+  return (
+    <div className="p-6">
+      <h2 className="text-3xl font-bold mb-2">
+        {episode.episode} — {episode.name}
+      </h2>
+      <p className="mb-2">Air Date: {episode.air_date}</p>
+      <p className="mb-4">Number of Characters: {episode.characters.length}</p>
+
+      <h3 className="text-xl font-semibold mb-2">Characters:</h3>
+      <ul className="space-y-1">
+        {episode.characters.map((charUrl, index) => {
+          const id = charUrl.split("/").pop();
+          return (
+            <li key={index}>
+              <Link
+                to={`/characters/${id}`}
+                className="text-blue-600 hover:underline"
+              >
+                Character {id}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export default EpisodeDetail;
